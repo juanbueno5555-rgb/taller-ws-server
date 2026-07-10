@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <!-- Appender de consola: formato legible para desarrollo -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Appender Logstash: JSON estructurado por TCP hacia Logstash (puerto 5000) 
+         NOTA: Arranca aunque Logstash no esté disponible — reintenta en background -->
+    <appender name="LOGSTASH" class="net.logstash.logback.appender.LogstashTcpSocketAppender">
+        <destination>localhost:5000</destination>
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <includeMdcKeyName>traceId</includeMdcKeyName>
+            <includeMdcKeyName>spanId</includeMdcKeyName>
+        </encoder>
+        <connectionTimeout>1000</connectionTimeout>
+        <reconnectionDelay>5000</reconnectionDelay>
+        <keepAlive>true</keepAlive>
+    </appender>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE" />
+        <!-- LOGSTASH appender se activa manualmente al levantar Docker:
+             descomentar la línea de abajo cuando Logstash esté corriendo en :5000
+        <appender-ref ref="LOGSTASH" /> 
+        -->
+    </root>
+
+</configuration>
